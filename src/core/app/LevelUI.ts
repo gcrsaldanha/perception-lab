@@ -1,5 +1,11 @@
+import { theoryUrl } from "../../config";
+import type { Theory } from "./Level";
+
 /** Small DOM helpers a level uses to add its controls to the bottom sheet. */
 export class LevelUI {
+  /** The current level's theory, shown by showTheory() and the top bar's "?" button. */
+  theory: Theory | null = null;
+
   constructor(
     private controls: HTMLElement,
     private hint: HTMLElement,
@@ -38,12 +44,20 @@ export class LevelUI {
     this.hint.dataset.tone = tone;
   }
 
-  /** "What just happened" sheet. Content is trusted, authored HTML. */
-  explain(title: string, html: string): void {
+  /** "What just happened" sheet. Content is trusted, authored HTML. With `doc`, links the in-depth page. */
+  explain(title: string, html: string, doc?: string): void {
     const el = this.sheet;
     el.querySelector("h2")!.textContent = title;
-    el.querySelector(".body")!.innerHTML = html;
+    const more = doc
+      ? `<p class="more"><a href="${theoryUrl(doc)}" target="_blank" rel="noopener">Read the full theory, with diagrams →</a></p>`
+      : "";
+    el.querySelector(".body")!.innerHTML = html + more;
     el.hidden = false;
+  }
+
+  /** Show the level's theory sheet (short explanation + link to the in-depth page). */
+  showTheory(prefix = ""): void {
+    if (this.theory) this.explain(this.theory.title, prefix + this.theory.html, this.theory.doc);
   }
 
   /** Remove the level's buttons and sliders (for multi-step levels that rebuild their controls). */

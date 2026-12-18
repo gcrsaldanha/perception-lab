@@ -12,6 +12,7 @@ export const amesRoom: Level = {
   title: "Ames room",
   blurb: "Two identical people, one room. Find out why one looks like a giant.",
   hFovDeg: 55,
+  theory: { title: "The Ames room", html: AMES_EXPLAINER, doc: "ames-room.md" },
   create: (ctx) => new AmesRoomLevel(ctx),
 };
 
@@ -144,7 +145,7 @@ class AmesRoomLevel implements LevelInstance {
   }
 
   private explain() {
-    this.ctx.ui.explain("The Ames room", AMES_EXPLAINER);
+    this.ctx.ui.showTheory();
   }
 
   update(_dt: number, pose: HeadPose): void {

@@ -32,6 +32,7 @@ function route() {
   $("back").hidden = !inLevel;
   $("sources").hidden = !inLevel || level.usesPose === false;
   $("debugBtn").hidden = !inLevel || level.usesPose === false;
+  $("theoryBtn").hidden = !inLevel;
   $("title").textContent = level ? level.title : "";
   if (level) stage.load(level);
   else stage.unload();
@@ -66,7 +67,8 @@ for (const b of segButtons) {
   });
 }
 
-// ---- Explainer sheet ----
+// ---- Theory ("?") and explainer sheet ----
+$("theoryBtn").addEventListener("click", () => stage.ui.showTheory());
 $("sheetClose").addEventListener("click", () => ($("sheet").hidden = true));
 $("sheet").addEventListener("click", (e) => {
   if (e.target === $("sheet")) $("sheet").hidden = true;
@@ -88,7 +90,11 @@ function toast(msg: string, ms = 5000, neutral = false) {
 // ---- Debug overlay (tap "i", or open with ?debug) ----
 const debug = $("debug");
 debug.hidden = !new URLSearchParams(location.search).has("debug");
-$("debugBtn").addEventListener("click", () => (debug.hidden = !debug.hidden));
+$("debugBtn").addEventListener("click", () => {
+  debug.hidden = !debug.hidden;
+  $("debugBtn").textContent = debug.hidden ? "Show tracking details" : "Hide tracking details";
+  $("sheet").hidden = true;
+});
 const cm = (v: number) => (v * 100).toFixed(1).padStart(6);
 setInterval(() => {
   if (debug.hidden) return;

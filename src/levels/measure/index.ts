@@ -1,5 +1,6 @@
 import type { Level, LevelContext, LevelInstance } from "../../core/app/Level";
 import { sfx } from "../../core/app/sound";
+import { MEASURE_THEORY } from "./theory";
 import { TRIALS, type Trial } from "./trials";
 
 export const measure: Level = {
@@ -7,6 +8,7 @@ export const measure: Level = {
   title: "Measure your eyes",
   blurb: "Adjust three classic illusions until they look right. Then see how far off you were.",
   usesPose: false,
+  theory: { title: "Measure your eyes", html: MEASURE_THEORY, doc: "measure-your-eyes.md" },
   create: (ctx) => new Measure(ctx),
 };
 
@@ -98,15 +100,7 @@ class Measure implements LevelInstance {
     const rows = this.results
       .map((r) => `<p><b>${r.trial.title}:</b> ${r.text} <i>${r.trial.typical}</i></p>`)
       .join("");
-    this.ctx.ui.explain(
-      "Your illusion profile",
-      `${rows}
-      <p><b>What you just did</b> is the <i>method of adjustment</i>, one of the oldest tools of psychophysics
-      (Fechner, 1860): instead of asking "do you see the illusion?", you let people set what looks equal and
-      measure the gap. The gap is the illusion, in numbers.</p>
-      <p><b>Knowing doesn't help.</b> Try again now that you know the answer. Most people still see the
-      illusions: they happen early in visual processing, before what you know can reach them.</p>`,
-    );
+    this.ctx.ui.explain("Your illusion profile", `${rows}${MEASURE_THEORY}`, "measure-your-eyes.md");
     const ui = this.ctx.ui;
     ui.clearControls();
     ui.setHint("Done. Try again: knowing the answer usually doesn't make the illusions go away.");

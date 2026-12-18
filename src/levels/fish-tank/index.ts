@@ -14,13 +14,6 @@ import {
 import type { Level, LevelContext, LevelInstance } from "../../core/app/Level";
 import type { HeadPose } from "../../core/pose/types";
 
-export const fishTank: Level = {
-  id: "fish-tank",
-  title: "Window test",
-  blurb: "A grid box behind the glass. Use it to check that tracking feels right.",
-  create: (ctx) => new FishTank(ctx),
-};
-
 const EXPLAINER = `
 <p><b>Head-coupled perspective.</b> A normal 3D game draws the scene for a camera that never moves.
 Here the camera is <i>your eye</i>: each frame we measure where your eye is relative to the glass and build
@@ -40,6 +33,15 @@ the assumed eye follows your real one, and the stretching cancels out.</p>
 the glass should feel fixed in space, like objects in a box. The ones in front should float off the screen.</p>
 `;
 
+export const fishTank: Level = {
+  id: "fish-tank",
+  title: "Window test",
+  blurb: "A grid box behind the glass. Use it to check that tracking feels right.",
+  theory: { title: "A window, not a picture", html: EXPLAINER, doc: "window.md" },
+  create: (ctx) => new FishTank(ctx),
+};
+
+
 class FishTank implements LevelInstance {
   private root = new Group();
   private targets: Mesh[] = [];
@@ -52,7 +54,7 @@ class FishTank implements LevelInstance {
     ctx.scene.add(sun);
     this.build();
     ctx.ui.button("Center", () => ctx.stage.hub.recenter());
-    ctx.ui.button("How does it work?", () => ctx.ui.explain("A window, not a picture", EXPLAINER));
+    ctx.ui.button("How does it work?", () => ctx.ui.showTheory());
   }
 
   private build() {

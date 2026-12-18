@@ -31,6 +31,7 @@ export const lineUp: Level = {
   blurb: "Pieces float at different depths. Find the one spot where they make a picture.",
   // Peephole lens: keeps every line of sight but packs the depths tighter, so "See the trick" is readable.
   hFovDeg: 50,
+  theory: { title: "Line up: forced perspective", html: LINEUP_EXPLAINER, doc: "line-up.md" },
   create: (ctx) => new LineUp(ctx),
 };
 
@@ -254,11 +255,11 @@ class LineUp implements LevelInstance {
   }
 
   private finish() {
-    this.ctx.ui.explain("Line up", LINEUP_EXPLAINER);
+    this.ctx.ui.showTheory();
     const ui = this.ctx.ui;
     ui.clearControls();
     ui.button("Play again", () => this.start(0), { primary: true });
-    ui.button("What happened?", () => ui.explain("Line up", LINEUP_EXPLAINER));
+    ui.button("What happened?", () => ui.showTheory());
   }
 
   resize(): void {

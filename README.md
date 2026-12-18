@@ -19,6 +19,11 @@ Built so far:
 See [`PERCEPTION_LAB_BRIEF.md`](PERCEPTION_LAB_BRIEF.md), [`docs/milestone-1.md`](docs/milestone-1.md) and
 [`docs/sensor-puzzles.md`](docs/sensor-puzzles.md).
 
+## The science
+
+Every experiment has a **?** button with a short explanation, and a full write-up with diagrams in
+[`docs/theory/`](docs/theory/README.md).
+
 ## Run it
 
 ```bash

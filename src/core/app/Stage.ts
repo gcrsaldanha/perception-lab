@@ -61,6 +61,7 @@ export class Stage {
     this.setMode("window");
     this.hub.recenter();
     this.wantHFov = level.hFovDeg;
+    this.ui.theory = level.theory;
     this.updateViewScale();
     this.level = level.create({ scene: this.scene, stage: this, screen: () => this.screen, ui: this.ui, overlay: this.overlay });
   }

@@ -15,9 +15,19 @@ export interface Level {
    * still feels right) but widens the view, like a wide-angle door viewer.
    */
   hFovDeg?: number;
+  /** Every level explains itself: a short in-app version plus an in-depth page in docs/theory/. */
+  theory: Theory;
   /** false for levels that don't use the viewpoint (hides the Touch/Tilt/Camera picker). */
   usesPose?: boolean;
   create(ctx: LevelContext): LevelInstance;
+}
+
+export interface Theory {
+  title: string;
+  /** Plain-language explanation, a few short paragraphs of trusted, authored HTML. */
+  html: string;
+  /** File name of the in-depth page in docs/theory/, e.g. "ames-room.md". */
+  doc: string;
 }
 
 export interface LevelContext {
