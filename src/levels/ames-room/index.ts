@@ -106,42 +106,16 @@ class AmesRoomLevel implements LevelInstance {
     if (this.busy) return;
     this.busy = true;
     const { stage } = this.ctx;
-    const hub = stage.hub;
-    const rest = new Vector3(...this.d.eye);
-    // 1. Glide the eye to the peephole (window mode; the override is in physical units).
-    const from = new Vector3(...hub.pose.eye);
-    const physRest = new Vector3(...stage.screen.restEye);
-    await tween(350, (t) => {
-      const p = from.clone().lerp(physRest, t);
-      hub.override = [p.x, p.y, p.z];
-    });
-    // 2. Swap to an ordinary camera with the identical view, then fly out.
-    const cam = stage.orbitCam;
-    const zMid = (this.d.zF + this.d.zB) / 2;
-    const target0 = new Vector3(0, 0, zMid);
-    // Frame the real (warped) room, seen from above and slightly in front: a dollhouse view.
-    const box = new Box3().setFromObject(this.room.group);
-    const target1 = box.getCenter(new Vector3());
-    const size = box.getSize(new Vector3()).length();
-    const pos1 = target1.clone().add(new Vector3(0.25, 1.8, 0.9).normalize().multiplyScalar(size * 1.25));
-    cam.position.copy(rest);
-    cam.fov = stage.restFov();
-    cam.updateProjectionMatrix();
-    cam.lookAt(target0);
-    stage.controls.target.copy(target0);
-    stage.setMode("orbit");
-    hub.override = null;
-    hub.pointer.recenter();
+    // Glide to the peephole first, so the fly-out starts from the illusion.
+    await stage.glideEye(stage.screen.restEye);
+    stage.hub.pointer.recenter();
     this.eyeDot.visible = true;
-    const fov0 = cam.fov;
-    await tween(1600, (t) => {
-      cam.position.lerpVectors(rest, pos1, t);
-      stage.controls.target.lerpVectors(target0, target1, t);
-      cam.fov = lerp(fov0, 45, t);
-      cam.updateProjectionMatrix();
-      cam.lookAt(stage.controls.target);
-      this.setOverlay(t);
-    });
+    // Frame the real (warped) room from above and slightly in front: a dollhouse view.
+    const box = new Box3().setFromObject(this.room.group);
+    const target = box.getCenter(new Vector3());
+    const size = box.getSize(new Vector3()).length();
+    const pos = target.clone().add(new Vector3(0.25, 1.8, 0.9).normalize().multiplyScalar(size * 1.25));
+    await stage.flyOut(pos, target, 45, 1600, (t) => this.setOverlay(t));
     this.revealed = true;
     this.revealBtn.textContent = "Back to peephole";
     this.explainBtn.hidden = false;
@@ -156,25 +130,9 @@ class AmesRoomLevel implements LevelInstance {
     if (this.busy) return;
     this.busy = true;
     const { stage } = this.ctx;
-    const cam = stage.orbitCam;
-    const rest = new Vector3(...this.d.eye);
-    const pos0 = cam.position.clone();
-    const tgt0 = stage.controls.target.clone();
-    const tgt1 = new Vector3(0, 0, (this.d.zF + this.d.zB) / 2);
-    const fov0 = cam.fov;
-    const fov1 = stage.restFov();
-    stage.controls.enabled = false;
-    await tween(1300, (t) => {
-      cam.position.lerpVectors(pos0, rest, t);
-      stage.controls.target.lerpVectors(tgt0, tgt1, t);
-      cam.fov = lerp(fov0, fov1, t);
-      cam.updateProjectionMatrix();
-      cam.lookAt(stage.controls.target);
-      this.setOverlay(1 - t);
-    });
-    this.eyeDot.visible = false;
     stage.hub.pointer.recenter();
-    stage.setMode("window");
+    await stage.flyBack(stage.screen.restEye, 1300, (t) => this.setOverlay(1 - t));
+    this.eyeDot.visible = false;
     this.revealed = false;
     this.revealBtn.textContent = "Reveal";
     this.busy = false;

@@ -1,10 +1,12 @@
-import { PerspectiveCamera, Scene, WebGLRenderer, Color, type Camera } from "three";
+import { Matrix4, PerspectiveCamera, Quaternion, Scene, WebGLRenderer, Color, type Vector3, type Camera } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { OffAxisCamera } from "../camera/OffAxisCamera";
 import { PoseHub } from "../pose/PoseHub";
 import { estimateScreen, type ScreenInfo } from "../pose/types";
 import type { Level, LevelInstance } from "./Level";
 import { LevelUI } from "./LevelUI";
+import type { Vec3 } from "../math/vec";
+import { lerp, tween } from "./tween";
 
 export type ViewMode = "window" | "orbit";
 
@@ -27,12 +29,16 @@ export class Stage {
   viewScale = 1;
   private wantHFov: number | undefined;
   private level: LevelInstance | null = null;
+  /** True while a scripted camera move runs (orbit controls must not fight it). */
+  private flying = false;
   private last = performance.now();
   fps = 0;
 
   constructor(
     private host: HTMLElement,
     ui: { controls: HTMLElement; hint: HTMLElement; sheet: HTMLElement },
+    /** DOM layer above the canvas, for 2D levels (SVG etc.). */
+    readonly overlay: HTMLElement,
   ) {
     this.renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     // Performance budget: cap the pixel ratio (iPhones are 3x; 2x is plenty for this content).
@@ -56,7 +62,7 @@ export class Stage {
     this.hub.recenter();
     this.wantHFov = level.hFovDeg;
     this.updateViewScale();
-    this.level = level.create({ scene: this.scene, stage: this, screen: () => this.screen, ui: this.ui });
+    this.level = level.create({ scene: this.scene, stage: this, screen: () => this.screen, ui: this.ui, overlay: this.overlay });
   }
 
   unload(): void {
@@ -66,6 +72,7 @@ export class Stage {
     this.viewScale = 1;
     this.scene.clear();
     this.ui.clear();
+    this.overlay.replaceChildren();
   }
 
   setMode(mode: ViewMode): void {
@@ -107,6 +114,71 @@ export class Stage {
     return (2 * Math.atan(this.screen.heightM / 2 / this.restEye[2]) * 180) / Math.PI;
   }
 
+  /** Move the (physical) eye smoothly to a position, in window mode. Leaves hub.override set. */
+  async glideEye(to: Vec3, ms = 350): Promise<void> {
+    const from = [...this.hub.pose.eye];
+    await tween(ms, (t) => (this.hub.override = [lerp(from[0], to[0], t), lerp(from[1], to[1], t), lerp(from[2], to[2], t)]));
+  }
+
+  /**
+   * Fly from the current window view out to an ordinary camera at `pos` looking at `target`.
+   * The projection matrix is blended from the off-axis one, so the first frame is identical to
+   * what you were seeing: no jump, wherever the eye was.
+   */
+  async flyOut(pos: Vector3, target: Vector3, fov = 45, ms = 1600, onT?: (t: number) => void): Promise<void> {
+    const cam = this.orbitCam;
+    const P0 = this.windowCam.projectionMatrix.clone();
+    const pos0 = this.windowCam.position.clone();
+    const q0 = new Quaternion();
+    const probe = new PerspectiveCamera(); // cameras look down -z (Object3D.lookAt would aim +z)
+    probe.position.copy(pos);
+    probe.lookAt(target);
+    const q1 = probe.quaternion.clone();
+    cam.fov = fov;
+    cam.updateProjectionMatrix();
+    const P1 = cam.projectionMatrix.clone();
+    this.flying = true;
+    this.setMode("orbit");
+    this.controls.enabled = false;
+    this.hub.override = null;
+    await tween(ms, (t) => {
+      cam.position.lerpVectors(pos0, pos, t);
+      cam.quaternion.slerpQuaternions(q0, q1, t);
+      blendProjection(cam, P0, P1, t);
+      onT?.(t);
+    });
+    this.controls.target.copy(target);
+    cam.updateProjectionMatrix();
+    this.flying = false;
+    this.controls.enabled = true;
+  }
+
+  /** Fly back from the orbit view into the window at the given physical eye position. */
+  async flyBack(eye: Vec3, ms = 1300, onT?: (t: number) => void): Promise<void> {
+    const cam = this.orbitCam;
+    this.flying = true;
+    this.controls.enabled = false;
+    this.windowCam.setEye(this.toView(eye), this.screen.widthM, this.screen.heightM);
+    const P0 = cam.projectionMatrix.clone();
+    const P1 = this.windowCam.projectionMatrix.clone();
+    const pos0 = cam.position.clone();
+    const pos1 = this.windowCam.position.clone();
+    const q0 = cam.quaternion.clone();
+    const q1 = new Quaternion();
+    await tween(ms, (t) => {
+      cam.position.lerpVectors(pos0, pos1, t);
+      cam.quaternion.slerpQuaternions(q0, q1, t);
+      blendProjection(cam, P0, P1, t);
+      onT?.(t);
+    });
+    cam.updateProjectionMatrix();
+    this.flying = false;
+    this.hub.override = [...eye];
+    this.setMode("window");
+    // Hand control back to the live pose on the next frame.
+    requestAnimationFrame(() => (this.hub.override = null));
+  }
+
   private updateViewScale() {
     const s = this.screen;
     if (!this.wantHFov) return void (this.viewScale = 1);
@@ -133,8 +205,15 @@ export class Stage {
     this.fps = this.fps * 0.95 + (1 / Math.max(dt, 1e-3)) * 0.05;
     const pose = this.hub.update(now / 1000);
     if (this.mode === "window") this.windowCam.setEye(this.toView(pose.eye), this.screen.widthM, this.screen.heightM);
-    else this.controls.update();
+    else if (!this.flying) this.controls.update();
     this.level?.update(dt, pose);
     this.renderer.render(this.scene, this.camera);
   }
+}
+
+/** Element-wise blend of two projection matrices: a smooth, continuous way to morph one view into another. */
+function blendProjection(cam: PerspectiveCamera, a: Matrix4, b: Matrix4, t: number) {
+  const e = cam.projectionMatrix.elements;
+  for (let i = 0; i < 16; i++) e[i] = lerp(a.elements[i], b.elements[i], t);
+  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
 }

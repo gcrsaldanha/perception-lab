@@ -10,6 +10,10 @@ Built so far:
 
 - **Ames room**: two identical people, one looks like a giant. *Reveal* flies out to show the real,
   distorted room; *Distortion* morphs it (from the peephole, the room itself never changes).
+- **Line up**: pieces float at different depths and only form a picture (an eye, an impossible triangle,
+  a hidden word) from one secret viewpoint. Find it by dragging, tilting or moving your head.
+- **Measure your eyes**: adjust Müller-Lyer, Ebbinghaus and Zöllner illusions until they look right, then
+  see how far off you were compared with typical results.
 - **Window test**: a grid box behind the glass for checking that tracking feels right.
 
 See [`PERCEPTION_LAB_BRIEF.md`](PERCEPTION_LAB_BRIEF.md), [`docs/milestone-1.md`](docs/milestone-1.md) and
@@ -38,7 +42,8 @@ The camera and motion sensors need HTTPS.
 ## How it's built
 
 ```
-src/core/math     offAxis (Kooima projection), projectiveWarp (Ames transform), oneEuro filter  — pure, tested
+src/core/math     offAxis (Kooima projection), projectiveWarp (Ames transform), alignment (forced
+                  perspective), oneEuro filter — pure, tested
 src/core/pose     PoseSource: Pointer | Gyro | Face (MediaPipe), PoseHub (filtering, fallback)
 src/core/camera   OffAxisCamera: three.js camera that turns the screen into a window
 src/core/app      Stage (renderer, loop, window/orbit views), Level contract, LevelUI

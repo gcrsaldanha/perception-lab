@@ -46,6 +46,17 @@ export class LevelUI {
     el.hidden = false;
   }
 
+  /** Remove the level's buttons and sliders (for multi-step levels that rebuild their controls). */
+  clearControls(): void {
+    this.controls.replaceChildren();
+  }
+
+  /** A 0..1 progress meter, as HTML to put inside a hint. */
+  static meter(v: number): string {
+    const pct = Math.round(Math.min(Math.max(v, 0), 1) * 100);
+    return `<span class="meter" aria-label="${pct}%"><i style="width:${pct}%"></i></span>`;
+  }
+
   clear(): void {
     this.controls.replaceChildren();
     this.hint.textContent = "";

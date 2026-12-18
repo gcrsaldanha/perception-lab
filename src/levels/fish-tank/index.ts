@@ -31,6 +31,11 @@ becomes a window.</p>
 the strongest depth cues you have, and it works with one eye closed.</p>
 <p>Johnny Lee's 2007 demo did this with a Wii Remote and infrared LEDs on a pair of glasses. A phone can do
 it with its front camera, or approximate it with the gyroscope by assuming your head stays still.</p>
+<p><b>Why the balls look stretched.</b> The image is exactly right for one eye position: the eye the app
+assumes. With <i>Touch</i>, dragging moves that assumed eye while your real head stays put, so you're seeing a
+view meant for someone standing elsewhere, and off-centre things stretch, like a pavement chalk drawing seen
+from the wrong spot. It's strongest for balls near the edges and in front of the glass. With <i>Camera</i>
+the assumed eye follows your real one, and the stretching cancels out.</p>
 <p><b>Checking it.</b> Points on the screen's surface never move, whatever your eye does. The targets behind
 the glass should feel fixed in space, like objects in a box. The ones in front should float off the screen.</p>
 `;

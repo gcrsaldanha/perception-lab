@@ -1,15 +1,21 @@
 import type { Level } from "./core/app/Level";
 import { Stage } from "./core/app/Stage";
+import { unlockAudio } from "./core/app/sound";
 import type { PoseSourceKind } from "./core/pose/types";
 import { amesRoom } from "./levels/ames-room";
 import { fishTank } from "./levels/fish-tank";
+import { lineUp } from "./levels/line-up";
+import { measure } from "./levels/measure";
 
 /** Adding an illusion = write a Level and list it here. */
-const LEVELS: Level[] = [amesRoom, fishTank];
+const LEVELS: Level[] = [amesRoom, lineUp, measure, fishTank];
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
-const stage = new Stage($("stage"), { controls: $("controls"), hint: $("hint"), sheet: $("sheet") });
+const stage = new Stage($("stage"), { controls: $("controls"), hint: $("hint"), sheet: $("sheet") }, $("overlay"));
+
+// iOS only allows sound after a tap.
+addEventListener("pointerdown", unlockAudio, { capture: true });
 
 // ---- Home menu ----
 $("levels").innerHTML = LEVELS.map(
@@ -24,8 +30,8 @@ function route() {
   $("home").hidden = inLevel;
   $("bottom").hidden = !inLevel;
   $("back").hidden = !inLevel;
-  $("sources").hidden = !inLevel;
-  $("debugBtn").hidden = !inLevel;
+  $("sources").hidden = !inLevel || level.usesPose === false;
+  $("debugBtn").hidden = !inLevel || level.usesPose === false;
   $("title").textContent = level ? level.title : "";
   if (level) stage.load(level);
   else stage.unload();

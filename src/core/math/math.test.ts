@@ -134,3 +134,41 @@ describe("OneEuroFilter", () => {
     expect(outVar).toBeLessThan(rawVar / 4);
   });
 });
+
+import { alignmentError, alongRay, projectToScreen } from "./alignment";
+
+describe("forced-perspective alignment", () => {
+  const eye: Vec3 = [0.05, -0.03, 0.3];
+  const pts: [number, number][] = [
+    [0.01, 0.02],
+    [-0.03, 0.04],
+    [0.02, -0.05],
+  ];
+  const ks = [0.7, 1.8, 3.1];
+  const anchors = pts.map((p, i) => alongRay(p, eye, ks[i]));
+
+  it("projects each piece back onto its drawn position from the chosen eye", () => {
+    anchors.forEach((a, i) => {
+      const s = projectToScreen(a, eye)!;
+      expect(s[0]).toBeCloseTo(pts[i][0], 12);
+      expect(s[1]).toBeCloseTo(pts[i][1], 12);
+    });
+    expect(alignmentError(anchors, pts, eye)).toBeLessThan(1e-12);
+  });
+
+  it("falls apart from anywhere else, more for bigger moves", () => {
+    const small = alignmentError(anchors, pts, [0.06, -0.03, 0.3]);
+    const big = alignmentError(anchors, pts, [0.12, -0.03, 0.3]);
+    expect(small).toBeGreaterThan(1e-4);
+    expect(big).toBeGreaterThan(small);
+  });
+
+  it("puts k < 1 in front of the glass and k > 1 behind it", () => {
+    expect(alongRay([0, 0], eye, 0.5)[2]).toBeGreaterThan(0);
+    expect(alongRay([0, 0], eye, 2)[2]).toBeLessThan(0);
+  });
+
+  it("reports pieces behind the eye as infinitely wrong", () => {
+    expect(alignmentError(anchors, pts, [0, 0, 0.05])).toBe(Infinity);
+  });
+});
