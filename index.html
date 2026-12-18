@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Perception Lab</title>
+<meta name="claude:search" content="Perception Lab is a playground of visual illusions you explore with your phone. Drag, tilt or move your head to look into a virtual Ames room where two identical people appear giant and tiny, then reveal the room's true distorted shape. Dark, full-screen 3D scenes with short science explainers, like a pocket science museum.">
+<meta name="theme-color" content="#0d0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Perception">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+  <script type="module" crossorigin src="./assets/index-aikZo-Yh.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Aw-PFDqx.css">
+</head>
+<body>
+<div id="stage"></div>
+
+<header class="ui" id="top">
+  <button id="back" class="icon" aria-label="Back to experiments" hidden>‹</button>
+  <h1 id="title">Perception Lab</h1>
+  <div id="sources" class="seg" role="radiogroup" aria-label="How you look around" hidden>
+    <button data-src="pointer" aria-pressed="true">Touch</button>
+    <button data-src="gyro">Tilt</button>
+    <button data-src="face">Camera</button>
+  </div>
+  <button id="debugBtn" class="icon" aria-label="Show tracking details" hidden>i</button>
+</header>
+
+<footer class="ui" id="bottom" hidden>
+  <p id="hint" aria-live="polite"></p>
+  <div id="controls"></div>
+</footer>
+
+<section id="home" class="ui">
+  <div class="home-inner">
+    <p class="kicker">Perception Lab</p>
+    <h2>Your eye sees a flat picture. <span>Your brain builds the room.</span></h2>
+    <p class="lede">Illusions you look into with your phone. Drag, tilt it, or let the front camera follow your head.</p>
+    <div id="levels"></div>
+    <p class="small">Best on iPhone in Safari over HTTPS. Add to Home Screen for full screen.</p>
+  </div>
+</section>
+
+<aside id="sheet" class="ui" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="sheet-card">
+    <h2 id="sheet-title"></h2>
+    <div class="body"></div>
+    <button id="sheetClose" class="primary">Got it</button>
+  </div>
+</aside>
+
+<aside id="debug" class="ui" hidden>
+  <pre id="debugText"></pre>
+  <div id="camPreview"></div>
+</aside>
+
+<div id="toast" class="ui" role="status" hidden></div>
+
+</body>
+</html>
