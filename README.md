@@ -1,1 +1,49 @@
-# perception-lab
+# Perception Lab
+
+Perception illusions and puzzles you look *into* with your phone. The screen is treated as a window:
+the app tracks where your eye is (touch drag, gyroscope, or the front camera) and re-projects the 3D scene
+every frame, so the view shifts exactly as it would through real glass.
+
+**Live:** https://gcrsaldanha.github.io/perception-lab/ (deployed by GitHub Actions on every push to `main`)
+
+Built so far:
+
+- **Ames room**: two identical people, one looks like a giant. *Reveal* flies out to show the real,
+  distorted room; *Distortion* morphs it (from the peephole, the room itself never changes).
+- **Window test**: a grid box behind the glass for checking that tracking feels right.
+
+See [`PERCEPTION_LAB_BRIEF.md`](PERCEPTION_LAB_BRIEF.md), [`docs/milestone-1.md`](docs/milestone-1.md) and
+[`docs/sensor-puzzles.md`](docs/sensor-puzzles.md).
+
+## Run it
+
+```bash
+npm install
+npm run dev          # http://localhost:5173 — touch/mouse; camera works on localhost
+npm test             # math tests (off-axis projection, Ames warp invariant, One Euro filter)
+npm run build        # static site in dist/
+```
+
+### On an iPhone
+
+The camera and motion sensors need HTTPS.
+
+- **Same Wi-Fi:** `npm run dev:https`, open the `https://<your-laptop-ip>:5173` address Vite prints,
+  and accept the self-signed certificate warning (Show Details → visit this website).
+- **Anywhere:** deploy with GitHub Pages (workflow in `.github/workflows/pages.yml`),
+  or run a tunnel such as `cloudflared tunnel --url http://localhost:5173`.
+- Then tap **Tilt** (allow Motion & Orientation) or **Camera** (allow camera). *Share → Add to Home Screen*
+  gives you a full-screen app.
+
+## How it's built
+
+```
+src/core/math     offAxis (Kooima projection), projectiveWarp (Ames transform), oneEuro filter  — pure, tested
+src/core/pose     PoseSource: Pointer | Gyro | Face (MediaPipe), PoseHub (filtering, fallback)
+src/core/camera   OffAxisCamera: three.js camera that turns the screen into a window
+src/core/app      Stage (renderer, loop, window/orbit views), Level contract, LevelUI
+src/levels/*      one folder per illusion; register it in src/main.ts
+```
+
+Levels never touch sensors or projection matrices: they get a `HeadPose` and a scene.
+Units are meters; the screen is centered at the origin in the z = 0 plane, the viewer at +z.
