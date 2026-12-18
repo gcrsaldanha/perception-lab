@@ -94,3 +94,12 @@ button[hidden], [hidden] { display: none !important; }
 .sheet-card .more a { color: var(--accent); font-weight: 600; text-decoration: none; }
 .sheet-card .more a:active { opacity: 0.7; }
 #theoryBtn { font-size: 19px; font-weight: 600; }
+
+/* 2D boards (blink, clap) share the measure layout */
+.board { position: absolute; left: 0; right: 0; display: flex; justify-content: center; padding: 0 calc(var(--safe-r) + 12px) 0 calc(var(--safe-l) + 12px); }
+.board svg { width: 100%; height: 100%; max-width: 560px; touch-action: manipulation; }
+.board .ring { animation: pulse 900ms ease-in-out infinite alternate; }
+.board .miss { opacity: 0.85; }
+@keyframes pulse { from { stroke-opacity: 1; } to { stroke-opacity: 0.35; } }
+.status-pill { position: absolute; left: 50%; transform: translateX(-50%); padding: 4px 10px; border-radius: 999px; background: rgba(13,15,20,0.8); color: #e8e6e1; font-size: 13px; white-space: nowrap; }
+.status-pill .meter { width: 48px; margin: 0 4px; }

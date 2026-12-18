@@ -3,12 +3,15 @@ import { Stage } from "./core/app/Stage";
 import { unlockAudio } from "./core/app/sound";
 import type { PoseSourceKind } from "./core/pose/types";
 import { amesRoom } from "./levels/ames-room";
+import { blink } from "./levels/blink";
+import { clap } from "./levels/clap";
+import { hollowFace } from "./levels/hollow-face";
 import { fishTank } from "./levels/fish-tank";
 import { lineUp } from "./levels/line-up";
 import { measure } from "./levels/measure";
 
 /** Adding an illusion = write a Level and list it here. */
-const LEVELS: Level[] = [amesRoom, lineUp, measure, fishTank];
+const LEVELS: Level[] = [amesRoom, hollowFace, lineUp, blink, clap, measure, fishTank];
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 

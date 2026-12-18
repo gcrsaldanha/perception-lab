@@ -12,6 +12,11 @@ Built so far:
   distorted room; *Distortion* morphs it (from the peephole, the room itself never changes).
 - **Line up**: pieces float at different depths and only form a picture (an eye, an impossible triangle,
   a hidden word) from one secret viewpoint. Find it by dragging, tilting or moving your head.
+- **Hollow face**: one of two faces is a hollow mask. Find it by moving around, then see it from the side.
+- **Blink and you'll miss it**: the front camera spots your blinks and changes something on the shelves
+  while your eyes are shut. Flicker mode does it without a camera.
+- **Clap on the beat**: the microphone times your claps against a metronome, after measuring the phone's
+  own audio delay. Then the beat stops and you keep going alone.
 - **Measure your eyes**: adjust Müller-Lyer, Ebbinghaus and Zöllner illusions until they look right, then
   see how far off you were compared with typical results.
 - **Window test**: a grid box behind the glass for checking that tracking feels right.

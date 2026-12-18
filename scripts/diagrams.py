@@ -129,4 +129,76 @@ for x,s in ((520,1),(570,-1),(620,1)):
     for y in range(32,160,11): b.append(L(x-8,y-8*s,x+8,y+8*s,INK,1.3))
 b.append(T(570,180,"Zöllner",14,INK,"middle","600")); b.append(T(570,198,"all parallel",12,MUTED))
 open(f"{OUT}/measure-illusions.svg","w").write(svg(680,215,"".join(b),"Müller-Lyer, Ebbinghaus and Zöllner illusions"))
+
+# 6. Change blindness: blink and flicker timelines
+b=[]
+def bar(x0,x1,y,c,label=None,h=26,tc="white"):
+    out=f'<rect x="{x0}" y="{y}" width="{x1-x0}" height="{h}" rx="5" fill="{c}"/>'
+    if label: out+=T((x0+x1)/2,y+h/2+5,label,12,tc)
+    return out
+ms=lambda t: 120+t*0.42  # 0..1300 ms -> x
+b.append(T(30,48,"Blink mode",14,INK,"start","600"))
+b.append(T(110,82,"your eyes",12,MUTED,"end")); b.append(bar(ms(0),ms(600),64,TEAL,"open")); b.append(bar(ms(600),ms(750),64,INK,"shut")); b.append(bar(ms(750),ms(1300),64,TEAL,"open"))
+b.append(T(110,120,"the shelves",12,MUTED,"end")); b.append(bar(ms(0),ms(640),102,"#d9d2c4","version A",tc=INK)); b.append(bar(ms(640),ms(1300),102,"#f2c14e","version B",tc=INK))
+b.append(L(ms(640),58,ms(640),136,RED,2,"4 3")); b.append(T(ms(640),152,"camera sees the blink: change now",12,RED))
+b.append(T(30,196,"Flicker mode (Rensink, O'Regan &amp; Clark, 1997)",14,INK,"start","600"))
+x=0
+for i,(d,lab,c,tc) in enumerate([(240,"A","#d9d2c4",INK),(80,"","#8a8a8a",INK),(240,"B","#f2c14e",INK),(80,"","#8a8a8a",INK),(240,"A","#d9d2c4",INK),(80,"","#8a8a8a",INK),(240,"B","#f2c14e",INK)]):
+    b.append(bar(ms(x),ms(x+d),212,c,lab,tc=tc)); x+=d
+b.append(T(ms(120),258,"240 ms",11,MUTED)); b.append(T(ms(280),258,"80 ms blank",11,MUTED))
+b.append(T(ms(1300)+10,229,"… until you find it",12,MUTED,"start"))
+b.append(T(400,296,"Either way, the change makes no flash of its own: it hides inside a moment you don't notice.",12,MUTED))
+open(f"{OUT}/change-blindness.svg","w").write(svg(800,312,"".join(b),"Change hidden in a blink, and the flicker method"))
+
+# 7. Hollow face: why it turns to follow you (top view)
+def face_panel(ox, hollow, title, note):
+    b=[]
+    rimy=150; cx=ox+170
+    # profile: a bump of the face (convex toward the viewer = down the page)
+    pts=[]
+    for i in range(41):
+        u=-1+i/20
+        d=55*math.sqrt(max(0,1-u*u))+28*math.exp(-(u/0.12)**2)
+        pts.append((cx+u*95, rimy+(d if not hollow else -d)))
+    path="M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in pts)
+    b.append(f'<path d="{path}" fill="none" stroke="{TEAL}" stroke-width="4" stroke-linecap="round"/>')
+    tip=pts[20]
+    b.append(C(tip[0],tip[1],5,RED))
+    b.append(T(tip[0]+12,tip[1]+(16 if not hollow else 14),"nose",12,RED,"start"))
+    for ex,lab in ((cx-90,"A"),(cx+90,"B")):
+        ey=330
+        b.append(L(ex,ey-10,tip[0],tip[1],ACC,1.6,"5 4"))
+        b.append(eye(ex,ey,f"eye at {lab}"))
+    b.append(L(ox+60,rimy,ox+280,rimy,MUTED,1,"2 4")); b.append(T(ox+285,rimy+4,"rim",11,MUTED,"start"))
+    b.append(T(cx,30,title,14,INK,"middle","600"))
+    b.append(T(cx,388,note,12,MUTED))
+    return "".join(b)
+body=face_panel(10,False,"Real face (seen from above)","Moving A → B, the near nose slides against you.")
+body+=face_panel(380,True,"Hollow mask (seen from above)","The far nose slides with you: the brain reads 'it turned'.")
+open(f"{OUT}/hollow-face.svg","w").write(svg(740,405,body,"Why a hollow face seems to turn and follow you"))
+
+# 8. Clap on the beat: asynchrony and the phone's own delay
+b=[]
+y=90; x0=60
+b.append(L(x0,y,x0+620,y,MUTED,1.5))
+for i in range(5):
+    bx=x0+40+i*140
+    b.append(L(bx,y-26,bx,y+26,ACC,3)); 
+    if i==0: b.append(T(bx,y-34,"beat",12,"#b07a00"))
+    cx=bx-14-(i%2)*6
+    b.append(C(cx,y,7,"#2a8fbf"))
+    if i==1: b.append(L(cx,y+34,bx,y+34,RED,2)); b.append(T((cx+bx)/2,y+52,"~40 ms early",12,RED))
+b.append(T(x0+40-14,y-34+70+30,"",12))
+b.append(T(30,40,"Most people's claps (blue) land just ahead of the beat (yellow).",14,INK,"start","600"))
+# delay chain
+yy=210
+b.append(T(30,yy-20,"How the phone measures your clap",14,INK,"start","600"))
+boxes=[("app plays click",TEAL),("speaker out","#5a6070"),("you hear it","#5a6070"),("you clap","#2a8fbf"),("mic in","#5a6070"),("app hears clap",TEAL)]
+for i,(lab,c) in enumerate(boxes):
+    bx=30+i*120
+    b.append(f'<rect x="{bx}" y="{yy}" width="104" height="34" rx="6" fill="{c}"/>'+T(bx+52,yy+22,lab,12,"white"))
+    if i<5: b.append(L(bx+106,yy+17,bx+118,yy+17,INK,2))
+b.append(T(30,yy+70,"The speaker-out and mic-in delays are unknown, but their sum isn't: the app plays clicks and times how long",12,MUTED,"start"))
+b.append(T(30,yy+88,"it takes to hear them through its own microphone, then subtracts that from every clap.",12,MUTED,"start"))
+open(f"{OUT}/clap-timing.svg","w").write(svg(760,310,"".join(b),"Negative mean asynchrony and how the delay is measured"))
 print("ok")

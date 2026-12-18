@@ -1,3 +1,4 @@
+import { fitBetweenBars } from "../../core/app/board";
 import type { Level, LevelContext, LevelInstance } from "../../core/app/Level";
 import { sfx } from "../../core/app/sound";
 import { MEASURE_THEORY } from "./theory";
@@ -23,12 +24,12 @@ class Measure implements LevelInstance {
   private index = 0;
   private value = 0;
   private results: Result[] = [];
-  private onResize = () => this.layout();
+  private unfit: () => void = () => {};
 
   constructor(private ctx: LevelContext) {
     this.box.className = "measure";
     ctx.overlay.append(this.box);
-    addEventListener("resize", this.onResize);
+    this.unfit = fitBetweenBars(this.box);
     this.begin(0);
   }
 
@@ -70,15 +71,9 @@ class Measure implements LevelInstance {
   private draw(revealed: boolean) {
     const t = this.trial;
     this.box.innerHTML = `<svg viewBox="0 0 100 ${t.height}" preserveAspectRatio="xMidYMid meet" class="${revealed ? "revealed" : ""}" role="img" aria-label="${t.title} illusion">${t.svg(this.value)}</svg>`;
-    this.layout();
   }
 
   /** Fit the drawing between the top bar and the controls. */
-  private layout() {
-    const top = document.getElementById("top")?.getBoundingClientRect().bottom ?? 0;
-    const bottom = document.getElementById("bottom")?.getBoundingClientRect().top ?? innerHeight;
-    Object.assign(this.box.style, { top: `${top + 8}px`, height: `${Math.max(bottom - top - 16, 100)}px` });
-  }
 
   private reveal() {
     const t = this.trial;
@@ -93,7 +88,6 @@ class Measure implements LevelInstance {
     ui.setHint(`${r.text} ${t.typical}<br><span class="why">${t.why}</span>`, "good");
     const last = this.index === TRIALS.length - 1;
     ui.button(last ? "See my results" : "Next illusion", () => (last ? this.summary() : this.begin(this.index + 1)), { primary: true });
-    setTimeout(() => this.layout(), 0);
   }
 
   private summary() {
@@ -112,12 +106,8 @@ class Measure implements LevelInstance {
 
   update(): void {}
 
-  resize(): void {
-    this.layout();
-  }
-
   dispose(): void {
-    removeEventListener("resize", this.onResize);
+    this.unfit();
     this.box.remove();
   }
 }

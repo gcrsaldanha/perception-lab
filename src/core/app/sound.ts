@@ -14,6 +14,12 @@ export function unlockAudio(): void {
   }
 }
 
+/** The shared AudioContext (created on first use; iOS needs a tap before it makes sound). */
+export function audioContext(): AudioContext | null {
+  unlockAudio();
+  return ctx;
+}
+
 function blip(freq: number, dur: number, type: OscillatorType = "sine", gain = 0.12, delay = 0): void {
   if (!ctx) return;
   const t = ctx.currentTime + delay;

@@ -32,6 +32,14 @@ export class FacePoseSource implements PoseSource {
   gain = 1.3;
   flipX = false;
   status = "idle";
+  /** How closed the eyes are right now, 0..1 (MediaPipe blendshapes, both eyes averaged). */
+  eyesClosed = 0;
+  /** True while a blink is in progress. */
+  blinking = false;
+  blinks = 0;
+  /** Resting "eyes open" score. Looking down at a phone raises it, so it adapts. */
+  private blinkBase = 0.15;
+  private blinkListeners = new Set<(closed: boolean) => void>();
 
   constructor(private screen: () => ScreenInfo) {
     this.diagFovDeg = screen().isPhone ? 75 : 68;
@@ -74,6 +82,7 @@ export class FacePoseSource implements PoseSource {
         baseOptions: { modelAssetPath: MODEL_URL, delegate },
         runningMode: "VIDEO",
         numFaces: 1,
+        outputFaceBlendshapes: true,
       });
     try {
       this.landmarker = await make("GPU");
@@ -124,10 +133,36 @@ export class FacePoseSource implements PoseSource {
       const res = this.landmarker.detectForVideo(v, performance.now());
       const lm = res.faceLandmarks[0];
       if (lm && lm.length > IRIS_B) this.measure(lm[IRIS_A], lm[IRIS_B]);
+      const shapes = res.faceBlendshapes?.[0]?.categories;
+      if (shapes) this.measureBlink(shapes);
     }
     if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(this.loop);
     else requestAnimationFrame(this.loop);
   };
+
+  /** Listen for blinks: called with true when the eyes close and false when they open. */
+  onBlink(fn: (closed: boolean) => void): () => void {
+    this.blinkListeners.add(fn);
+    return () => this.blinkListeners.delete(fn);
+  }
+
+  private measureBlink(shapes: { categoryName: string; score: number }[]) {
+    let l = 0;
+    let r = 0;
+    for (const c of shapes) {
+      if (c.categoryName === "eyeBlinkLeft") l = c.score;
+      else if (c.categoryName === "eyeBlinkRight") r = c.score;
+    }
+    const s = (l + r) / 2;
+    this.eyesClosed = s;
+    const next = detectBlink(s, this.blinkBase, this.blinking);
+    if (!this.blinking) this.blinkBase += (Math.min(s, 0.6) - this.blinkBase) * 0.05;
+    if (next !== this.blinking) {
+      this.blinking = next;
+      if (next) this.blinks++;
+      this.blinkListeners.forEach((f) => f(next));
+    }
+  }
 
   private measure(a: { x: number; y: number }, b: { x: number; y: number }) {
     const W = this.video.videoWidth;
@@ -147,4 +182,13 @@ export class FacePoseSource implements PoseSource {
       t: performance.now(),
     };
   }
+}
+
+/**
+ * Blink detection with hysteresis on the averaged eyeBlink score, relative to an adaptive baseline.
+ * Closing needs a big jump above the resting score; opening needs most of the way back.
+ */
+export function detectBlink(score: number, base: number, wasClosed: boolean): boolean {
+  if (wasClosed) return score > base + 0.15;
+  return score > Math.max(0.4, base + 0.3);
 }

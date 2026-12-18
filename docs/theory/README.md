@@ -8,6 +8,9 @@ see, what's really going on, the science and its history, how the app builds the
 | **Window test** | Head-coupled perspective: the screen as a window, depth from motion parallax | [window.md](window.md) |
 | **Ames room** | One image fits many 3D shapes; the brain picks the one it expects | [ames-room.md](ames-room.md) |
 | **Line up** | Forced perspective, anamorphosis and impossible figures | [line-up.md](line-up.md) |
+| **Hollow face** | Expectations beat evidence: a hollow mask looks convex and turns to follow you | [hollow-face.md](hollow-face.md) |
+| **Blink and you'll miss it** | Change blindness: without a flash, changes go unseen | [change-blindness.md](change-blindness.md) |
+| **Clap on the beat** | You predict the beat, and land early: negative mean asynchrony | [clap-on-the-beat.md](clap-on-the-beat.md) |
 | **Measure your eyes** | Context changes perceived length, size and angle; measuring it with psychophysics | [measure-your-eyes.md](measure-your-eyes.md) |
 
 ## The thread that runs through all of them
@@ -17,10 +20,13 @@ produced it. Hermann von Helmholtz called this **unconscious inference** (1867);
 framed as **Bayesian perception**: the brain combines a *prior* (what's likely in the world) with the
 *evidence* (the image) and settles on the most probable interpretation.
 
-Each puzzle here sets a prior against the evidence:
+Each puzzle here sets an expectation against the evidence:
 
 - **Ames room:** "rooms are rectangular" against "these two people are the same height".
 - **Line up:** "edges that line up really touch" against what is actually in the scene.
+- **Hollow face:** "faces stick out" against the depth your movement reveals.
+- **Blink and you'll miss it:** "the world stays the same unless something flashes" against a silent change.
+- **Clap on the beat:** your brain's sense of "now" against the clock: it lines up signals, not events.
 - **Measure your eyes:** "context tells you about size and distance" against the bare lengths and angles.
 
 Then each one shows you the truth, so you can feel the guess being made.
