@@ -4,7 +4,7 @@ Perception illusions and puzzles you look *into* with your phone. The screen is 
 the app tracks where your eye is (touch drag, gyroscope, or the front camera) and re-projects the 3D scene
 every frame, so the view shifts exactly as it would through real glass.
 
-**Live:** https://gcrsaldanha.github.io/perception-lab/ (deployed by GitHub Actions on every push to `main`)
+**Live:** https://gcrsaldanha.github.io/perception-lab/ (built by GitHub Actions on every push to `main` and served from the `gh-pages` branch)
 
 Built so far:
 
